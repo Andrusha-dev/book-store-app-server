@@ -19,6 +19,7 @@ import type { ProductsResponseDto } from './dto/products-response.dto';
 import { PageMetaDto } from '../../common/dto/page-meta.dto';
 import { Prisma, ProductStatus } from '../../generated/prisma/client';
 import type { AdminProductsQueryDto } from './dto/admin-products-query.dto';
+import type { ProductFiltersResponseDto } from './dto/product-filters-response.dto';
 
 @Injectable()
 export class ProductService {
@@ -64,6 +65,50 @@ export class ProductService {
     const meta = new PageMetaDto(pageNo, pageSize, totalElements);
 
     return { data, meta };
+  }
+
+  //Публічний метод для отримання фільтрів публічних товарів
+  async findFilterOptionsPublished(): Promise<ProductFiltersResponseDto> {
+    const baseWhere: Prisma.ProductWhereInput = { status: ProductStatus.PUBLISHED };
+
+    const [categories, authors, publishers, coverTypes, languages, price] = await Promise.all([
+      this.prismaService.category.findMany({
+        select: { name: true },
+        orderBy: { name: 'asc' },
+      }),
+      this.prismaService.author.findMany({
+        select: { name: true },
+        orderBy: { name: 'asc' },
+      }),
+      this.prismaService.publisher.findMany({
+        select: { name: true },
+        orderBy: { name: 'asc' },
+      }),
+      this.prismaService.product.groupBy({
+        by: ['coverType'],
+        where: baseWhere,
+      }),
+      this.prismaService.product.groupBy({
+        by: ['language'],
+        where: baseWhere,
+      }),
+      this.prismaService.product.aggregate({
+        where: baseWhere,
+        _min: { price: true },
+        _max: { price: true },
+      }),
+    ]);
+
+    //Маппінг в самому сервісі, щоб не створювати додаткових мапперів для кожного поля
+    return {
+      categories: categories.map(c => c.name),
+      authors: authors.map(a => a.name),
+      publishers: publishers.map(p => p.name),
+      coverTypes: coverTypes.map(c => c.coverType),
+      languages: languages.map(l => l.language),
+      minPrice: price._min.price ? price._min.price.toNumber() : 0,
+      maxPrice: price._max.price ? price._max.price.toNumber() : 0,
+    };
   }
 
   //Метод для адмінів

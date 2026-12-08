@@ -88,23 +88,31 @@ export class ProductMapper {
   static toWhereInputPublished(filters: Omit<ProductsQueryDto, "pageNo" | "pageSize" | "sortBy" | "sortOrder">): Prisma.ProductWhereInput {
     const where: Prisma.ProductWhereInput = {
       status: ProductStatus.PUBLISHED, //Вказуєм обовязковий статус PUBLISHED
-      categories: filters.categoryId
-        ? { some: {id: filters.categoryId} }
+
+      categories: filters.categories?.length
+        ? { some: {
+          name: { in: filters.categories}
+        }}
         : undefined,
-      authorId: filters.authorId ?? undefined,
-      publisherId: filters.publisherId ?? undefined,
+      author: filters.authors?.length
+        ? { name: {in: filters.authors}}
+        : undefined,
+      publisher: filters.publishers?.length
+        ? { name: {in: filters.publishers}}
+        : undefined,
+
       //для gte та lte prisma може приймати undefined
-      price: { gte: filters.minPrice, lte: filters.maxPrice, },
+      price: { gte: filters.minPrice, lte: filters.maxPrice },
       coverType: filters.coverTypes?.length
         ? { in: filters.coverTypes }
         : undefined,
-      language: filters.languages?.length ?
-        {in: filters.languages}
+      language: filters.languages?.length
+        ? { in: filters.languages }
         : undefined,
       name: filters.search
-        ? {contains: filters.search, mode: "insensitive"}
-        : undefined
-    }
+        ? { contains: filters.search, mode: 'insensitive' }
+        : undefined,
+    };
 
     return where;
   }

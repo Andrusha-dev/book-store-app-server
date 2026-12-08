@@ -5,6 +5,7 @@ import { ApiErrors } from '../../common/decorators/api-errors.decorator';
 import { ProductResponseDto } from './dto/product-response.dto';
 import { ProductsQueryDto } from './dto/products-query.dto';
 import { ProductsResponseDto } from './dto/products-response.dto';
+import type { ProductFiltersResponseDto } from './dto/product-filters-response.dto';
 
 
 @Controller('products')
@@ -15,6 +16,12 @@ export class ProductController {
   @ApiErrors()
   async findMany(@Query() queryDto: ProductsQueryDto): Promise<ProductsResponseDto> {
     return await this.productService.findManyPublished(queryDto);
+  }
+
+  @Get('filters')
+  @ApiErrors()
+  async findFilterOptions(): Promise<ProductFiltersResponseDto> {
+    return await this.productService.findFilterOptionsPublished();
   }
 
   @Get(':id')

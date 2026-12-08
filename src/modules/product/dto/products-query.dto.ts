@@ -23,44 +23,101 @@ export class ProductsQueryDto extends PageQueryDto {
   @IsEnum(ProductSortBy)
   readonly sortBy: ProductSortBy = ProductSortBy.CREATED_AT;
 
-  @IsUUID("all", { message: 'Поле "categoryId" має бути коректним UUID' })
+  //Повертає масив, якщо дані фільтра вже є масивом, або створю масив, якщо фільтр має єдине значення
+  @Transform(
+    ({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],
+  )
+  @IsArray({ message: 'Поле "categories" має бути масивом' })
+  @IsString({
+    each: true,
+    message: 'Перелік значень "categories" має містити рядки',
+  })
+  @IsNotEmpty({
+    each: true,
+    message: 'Перелік значень "categories" не може містити пусті рядки',
+  })
   @IsOptional()
-  readonly categoryId?: string;
+  readonly categories?: string[];
 
-  @IsUUID("all", {message: 'Поле "categoryId" має бути коректним UUID'})
+  //Повертає масив, якщо дані фільтра вже є масивом, або створю масив, якщо фільтр має єдине значення
+  @Transform(
+    ({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],
+  )
+  @IsArray({ message: 'Поле "authors" має бути масивом' })
+  @IsString({
+    each: true,
+    message: 'Перелік значень "authors" має містити рядки',
+  })
+  @IsNotEmpty({
+    each: true,
+    message: 'Перелік значень "authors" не може містити пусті рядки',
+  })
   @IsOptional()
-  readonly authorId?: string;
+  readonly authors?: string[];
 
-  @IsUUID("all", {message: 'Поле "publisherId" має бути коректним UUID'})
+  //Повертає масив, якщо дані фільтра вже є масивом, або створю масив, якщо фільтр має єдине значення
+  @Transform(
+    ({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],
+  )
+  @IsArray({ message: 'Поле "publishers" має бути масивом' })
+  @IsString({
+    each: true,
+    message: 'Перелік значень "publishers" має містити рядки',
+  })
+  @IsNotEmpty({
+    each: true,
+    message: 'Перелік значень "publishers" не може містити пусті рядки',
+  })
   @IsOptional()
-  readonly publisherId?: string;
+  readonly publishers?: string[];
 
   @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Поле \'мінімальна ціна\' має бути числом з двома розрядами після коми' },)
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    {
+      message:
+        "Поле 'мінімальна ціна' має бути числом з двома розрядами після коми",
+    },
+  )
   @Min(0, { message: 'Поле "мінімальна ціна" не може мати значення менше 0' })
-  @Max(20000, { message: 'Поле "максимальна ціна" не може мати значення більше 20 000', })
   @IsOptional()
   readonly minPrice?: number;
 
   @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Поле \'максимальна ціна\' має бути числом з двома розрядами після коми' },)
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    {
+      message:
+        "Поле 'максимальна ціна' має бути числом з двома розрядами після коми",
+    },
+  )
   @Min(0, { message: 'Поле "мінімальна ціна" не може мати значення менше 0' })
-  @Max(20000, { message: 'Поле "максимальна ціна" не може мати значення більше 20 000', })
   @IsOptional()
   readonly maxPrice?: number;
 
   //Повертає масив, якщо дані фільтра вже є масивом, або створю масив, якщо фільтр має єдине значення
-  @Transform(({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],)
+  @Transform(
+    ({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],
+  )
   @IsArray({ message: 'Поле "Тип обкладинки" має бути масивом' })
-  @IsEnum(CoverType, { each: true, message: 'Перелік значень "тип обкладинки" не відповідає допустимим значенням', })
+  @IsEnum(CoverType, {
+    each: true,
+    message:
+      'Перелік значень "тип обкладинки" не відповідає допустимим значенням',
+  })
   @IsOptional()
   readonly coverTypes?: CoverType[];
 
   //Повертає масив, якщо дані фільтра вже є масивом, або створю масив, якщо фільтр має єдине значення
-  @Transform(({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],)
+  @Transform(
+    ({ value }) => (Array.isArray(value) ? value : [value]) as unknown[],
+  )
   @IsArray({ message: 'Поле "мова" має бути масивом' })
   @IsString({ each: true, message: 'Перелік значень "мова" має містити рядки' })
-  @IsNotEmpty({ each: true, message: 'Перелік значень "мова" не можуть бути пустими рядками', })
+  @IsNotEmpty({
+    each: true,
+    message: 'Перелік значень "мова" не можуть бути пустими рядками',
+  })
   @IsOptional()
   readonly languages?: string[];
 
